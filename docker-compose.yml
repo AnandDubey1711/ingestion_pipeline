@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: customer_db
+    ports:
+      - "5432:5432"
+
+  mock_server:
+    build: ./mock_server
+    container_name: flask_mock
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+
+  ingestion_pipeline:
+    build: ./ingestion_pipeline
+    container_name: fastapi_pipeline
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - mock_server
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/customer_db
